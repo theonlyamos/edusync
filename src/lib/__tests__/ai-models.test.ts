@@ -59,7 +59,7 @@ describe('resolving models', () => {
   it('says where each value comes from and what clearing it gives', () => {
     const r = models.resolveAiSettings(settings({ imageModel: 'img-admin' }), { GEMINI_IMAGE_MODEL: 'img-env' })
     expect(r.imageModel).toMatchObject({ value: 'img-admin', source: 'admin', fallback: 'img-env', fallbackSource: 'env', envVar: 'GEMINI_IMAGE_MODEL' })
-    expect(r.liveModel).toMatchObject({ value: null, source: 'missing' })
+    expect(r.liveModel).toMatchObject({ value: 'gemini-3.8-live', source: 'default' })
     expect(r.textModel).toMatchObject({ value: 'gemini-2.5-flash', source: 'default' })
     expect(r.agentModel.source).toBe('agent')
   })

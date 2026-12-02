@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import { homeworkRequest, useHomeworkData } from '@/components/homework/shared';
 import { AdminPageHeader, LoadState, Pill, formatDateTime } from '@/components/admin/AdminParts';
 import {
   AI_MODEL_KEYS,
+  DEFAULTS,
   LIVE_VOICES,
   PROVIDER_LABEL,
   cleanSetting,
@@ -46,9 +47,73 @@ function sourceText(r: Pick<ResolvedSetting, 'source' | 'envVar'>, value: string
 
 /** "Clear to use gemini-2.5-flash (from GEMINI_MODEL)". */
 function fallbackText(r: ResolvedSetting) {
-  if (r.fallbackSource === 'agent') return 'the co-teacher server’s own setting (GEMINI_LIVE_MODEL, then gemini-3.8-live; voice GEMINI_VOICE, then Zephyr)';
+  if (r.fallbackSource === 'agent') return `the co-teacher server’s own setting (GEMINI_LIVE_MODEL, then ${DEFAULTS.agentModel}; voice GEMINI_VOICE, then Zephyr)`;
   if (!r.fallback) return 'nothing, so this feature stops working';
   return `${r.fallback} (${sourceText({ source: r.fallbackSource, envVar: r.envVar }, r.fallback)})`;
+}
+
+type LiveTestResult =
+  | { ok: true; model: string; setupMs: number; firstAudioMs: number; toolCalls: string[] }
+  | { ok: false; model: string; stage: 'connect' | 'setup' | 'reply'; error: string };
+
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/** Opens a short real Gemini Live session with the model in the field, so a new model can be checked before saving. */
+function LiveModelTest({ label, model, voice }: { label: string; model: string; voice: string }) {
+  const [state, setState] = useState<{ status: 'idle' | 'running' } | { status: 'done'; result: LiveTestResult } | { status: 'error'; error: string }>({ status: 'idle' });
+  // A result describes the model it ran on; editing the field clears it.
+  const [testedModel, setTestedModel] = useState(model);
+  if (testedModel !== model) {
+    setTestedModel(model);
+    if (state.status !== 'running') setState({ status: 'idle' });
+  }
+
+  const run = async () => {
+    setState({ status: 'running' });
+    try {
+      const result = await homeworkRequest<LiveTestResult>('/api/admin/ai-models/test-live', {
+        method: 'POST',
+        body: JSON.stringify({ model, voice: voice || undefined }),
+      });
+      setState({ status: 'done', result });
+    } catch (e) {
+      setState({ status: 'error', error: e instanceof Error ? e.message : 'The test didn’t run. Please try again.' });
+    }
+  };
+
+  const result = state.status === 'done' ? state.result : null;
+  return (
+    <div className="flex min-w-0 flex-wrap items-start gap-3 rounded-md border border-dashed p-3 md:col-span-2">
+      <Button type="button" variant="outline" size="sm" disabled={!model || state.status === 'running'} onClick={run}>
+        {state.status === 'running' && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+        Test {label} model
+      </Button>
+      <p role="status" aria-live="polite" className="min-w-0 flex-1 break-words text-sm text-muted-foreground">
+        {state.status === 'idle' && (model
+          ? <>Opens a short real voice session with <span className="font-mono">{model}</span> and our {label} setup. Costs under a cent. Nothing is saved.</>
+          : 'Type a model to test it.')}
+        {state.status === 'running' && 'Connecting and asking for one spoken sentence…'}
+        {state.status === 'error' && <span className="text-destructive">{state.error}</span>}
+        {result?.ok && (
+          <span className="inline-flex items-start gap-1.5 text-emerald-700 dark:text-emerald-400">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>
+              <span className="font-mono">{result.model}</span> works with our setup. Connected in {seconds(result.setupMs)}, first audio {seconds(result.firstAudioMs)} after asking
+              {result.toolCalls.length > 0 && <>, and it called {result.toolCalls.join(', ')}</>}.
+            </span>
+          </span>
+        )}
+        {result && !result.ok && (
+          <span className="inline-flex items-start gap-1.5 text-destructive">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>
+              <span className="font-mono">{result.model}</span> didn’t work{result.stage === 'reply' ? ' after connecting' : ''}: {result.error} Don’t switch students to it yet.
+            </span>
+          </span>
+        )}
+      </p>
+    </div>
+  );
 }
 
 /** Model ids a provider offers, loaded once per provider. */
@@ -217,6 +282,16 @@ export default function AdminAiModelsPage() {
                 {field('liveVoice', 'Voice tutor voice', 'How the tutor sounds.', 'voice')}
                 {field('agentModel', 'Live class co-teacher model', 'Read by the co-teacher at the start of each class.', 'model', 'GEMINI')}
                 {field('agentVoice', 'Live class co-teacher voice', 'How the co-teacher sounds.', 'voice')}
+                <LiveModelTest
+                  label="voice tutor"
+                  model={draft.liveModel.trim() || data.resolved.liveModel.fallback || ''}
+                  voice={draft.liveVoice.trim() || data.resolved.liveVoice.fallback || ''}
+                />
+                <LiveModelTest
+                  label="co-teacher"
+                  model={draft.agentModel.trim() || DEFAULTS.agentModel}
+                  voice={draft.agentVoice.trim()}
+                />
               </CardContent>
             </Card>
           </div>
