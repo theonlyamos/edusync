@@ -135,7 +135,7 @@ function fallbackFor(key: AiModelKey, settings: AiModelSettings, env: Env): Pick
     case 'embeddingModel':
       return fromEnv(env, ['GEMINI_EMBEDDING_MODEL']) ?? builtIn(DEFAULTS.embeddingModel)
     case 'liveModel':
-      return fromEnv(env, ['GEMINI_LIVE_MODEL', 'NEXT_PUBLIC_GEMINI_LIVE_MODEL']) ?? builtIn(null)
+      return fromEnv(env, ['GEMINI_LIVE_MODEL', 'NEXT_PUBLIC_GEMINI_LIVE_MODEL']) ?? builtIn(DEFAULTS.liveModel)
     case 'liveVoice':
       return builtIn(DEFAULT_VOICE)
     // The co-teacher runs on LiveKit Cloud with its own env; the app can't see it.

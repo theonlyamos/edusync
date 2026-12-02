@@ -32,6 +32,12 @@ export const DEFAULTS = {
   imageModel: 'gemini-3.1-flash-image',
   extractionModel: 'gemini-2.5-flash',
   embeddingModel: 'gemini-embedding-001',
+  /**
+   * Voice models. gemini-3.8-live is Google's stable Live model. Gemini 4 Live
+   * (gemini-4-live, preview since 2026-12-02) is picked on the admin page after
+   * its Test button passes, so it can be switched back without a deploy.
+   */
+  liveModel: 'gemini-3.8-live',
   agentModel: 'gemini-3.8-live',
 } as const
 

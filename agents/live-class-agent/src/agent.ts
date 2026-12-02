@@ -346,6 +346,7 @@ export default defineAgent({
       chosen.model ||
       process.env.GEMINI_LIVE_MODEL ||
       process.env.GOOGLE_LIVE_MODEL ||
+      // Keep in step with DEFAULTS.agentModel in src/lib/ai-models.ts.
       'gemini-3.8-live'
 
     const session = new voice.AgentSession({
