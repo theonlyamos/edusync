@@ -1,6 +1,6 @@
-# EduSync — AI-Powered Educational Platform
+# InsyteAI — AI-Powered Educational Platform
 
-EduSync is an AI-powered educational platform for three roles — **admins**, **teachers**, and **students** — built on Next.js 16 (App Router) and Supabase. It provides AI content generation, a real-time AI study tutor (text and Gemini Live voice), live classes with an AI co-teacher agent (LiveKit), interactive code/visualization sandboxes, and an embeddable tutor widget with API-key based billing.
+InsyteAI is an AI-powered educational platform for three roles — **admins**, **teachers**, and **students** — built on Next.js 16 (App Router) and Supabase. It provides AI content generation, a real-time AI study tutor (text and Gemini Live voice), live classes with an AI co-teacher agent (LiveKit), interactive code/visualization sandboxes, and an embeddable tutor widget with API-key based billing.
 
 ## Technology Stack
 
@@ -13,8 +13,8 @@ EduSync is an AI-powered educational platform for three roles — **admins**, **
 | Live classes | LiveKit (rooms, tokens, webhooks) + agent worker in `agents/live-class-agent` |
 | Payments | Stripe (credit purchases via webhook) |
 | Charts/3D/Editor | Recharts, three.js, Monaco editor |
-| Package manager | **pnpm** (workspace: root + `agents/live-class-agent`) |
-| Tests | Vitest (`pnpm test`) |
+| Package manager | **pnpm** (workspace: root, `agents/live-class-agent`, `packages/shared`) |
+| Lint & tests | ESLint 9 flat config (`pnpm lint`), Vitest (`pnpm test`), SQL tests (`pnpm test:sql`) |
 
 ## Architecture
 
@@ -23,7 +23,7 @@ Browser ─► src/proxy.ts            Next.js 16 middleware (renamed from middl
            │                       security headers, CORS, rate limiting, API authn,
            │                       role-gated page redirects, /api/admin role gate
            ▼
-   src/app/**                      pages + ~83 API route handlers (App Router)
+   src/app/**                      pages + ~200 API route handlers (App Router)
            ▼
    src/lib/**                      auth, supabase clients, credits, api-key auth,
            │                       AI providers, zod validation
@@ -33,6 +33,8 @@ Browser ─► src/proxy.ts            Next.js 16 middleware (renamed from middl
 
 agents/live-class-agent/           separate pnpm workspace package: LiveKit agent that
                                    joins live-class rooms as a Gemini Live co-teacher
+packages/shared/                   @insyteai/shared: tutor prompt, live-class and
+                                   visual-status code shared by the app and the agent
 ```
 
 Key behaviors worth knowing:
@@ -62,13 +64,18 @@ Optional: `pnpm seed` creates demo users, grades, timetables, and assessments (r
 ## Development
 
 ```bash
-pnpm dev          # dev server
-pnpm typecheck    # tsc --noEmit
-pnpm test         # vitest run (unit tests live in src/**/__tests__)
-pnpm build        # production build
+pnpm dev             # dev server (builds the lesson runtime CSS first)
+pnpm lint            # eslint . (flat config in eslint.config.mjs)
+pnpm typecheck       # tsc --noEmit
+pnpm test            # vitest run (unit tests live in src/**/__tests__)
+pnpm test:sql        # node --test SQL tests for billing, RLS and school scoping
+pnpm build           # production build
+pnpm worker:content  # background worker for lesson content jobs
 ```
 
-CI (GitHub Actions, `.github/workflows/ci.yml`) runs typecheck + tests on pushes and PRs; the production build job is advisory until build-time env handling is finalized. ESLint is not yet configured (`next lint` was removed in Next 16).
+ESLint uses a flat config (`eslint.config.mjs`) built on `eslint-config-next`; empty catches and `console.log` are errors, while older debt (`any`, unused vars, React Compiler hook rules) is reported as warnings.
+
+CI (GitHub Actions, `.github/workflows/ci.yml`) runs lint, typecheck, Vitest and the SQL tests on pushes to `main`/`development` and on PRs; the production build job is advisory until build-time env handling is finalized.
 
 ### Live-class agent worker
 

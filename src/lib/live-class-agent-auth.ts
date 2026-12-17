@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
-import { LIVE_CLASS_AGENT_SECRET_HEADER } from '@edusync/shared/live-class'
+import { LIVE_CLASS_AGENT_SECRET_HEADER } from '@insyteai/shared/live-class'
 import { env } from '@/lib/env'
 
 export const AGENT_SECRET_HEADER = LIVE_CLASS_AGENT_SECRET_HEADER

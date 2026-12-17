@@ -7,13 +7,13 @@
  * when nobody is speaking, so it never describes something that isn't on screen.
  */
 
-import { formatVisualStatusMessage, type VisualStatusReport } from '@edusync/shared/visual-status';
+import { formatVisualStatusMessage, type VisualStatusReport } from '@insyteai/shared/visual-status';
 
 export {
   VISUAL_PENDING_TOOL_RESPONSE,
   formatVisualStatusMessage,
   type VisualStatusReport,
-} from '@edusync/shared/visual-status';
+} from '@insyteai/shared/visual-status';
 
 export const VISUAL_TOOL_NAMES = ['generate_visualization_description', 'request_learning_artifact'] as const;
 
