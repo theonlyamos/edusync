@@ -8,7 +8,7 @@ importers:
 
   .:
     dependencies:
-      '@edusync/shared':
+      '@insyteai/shared':
         specifier: workspace:*
         version: link:packages/shared
       '@google/genai':
@@ -255,7 +255,7 @@ importers:
 
   agents/live-class-agent:
     dependencies:
-      '@edusync/shared':
+      '@insyteai/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@livekit/agents':

@@ -7,7 +7,7 @@ async function seedUsers(supabase: ReturnType<typeof createServerSupabase>) {
         const adminPassword = await bcrypt.hash("admin123", 10);
         const { data: admin, error: adminErr } = await supabase
             .from('users')
-            .insert({ name: 'Admin User', email: 'admin@edusync.com', password: adminPassword, role: 'admin' })
+            .insert({ name: 'Admin User', email: 'admin@insyteai.com', password: adminPassword, role: 'admin' })
             .select('*')
             .single();
         if (adminErr) throw adminErr;
@@ -15,9 +15,9 @@ async function seedUsers(supabase: ReturnType<typeof createServerSupabase>) {
         // Create teachers
         const teacherPassword = await bcrypt.hash("teacher123", 10);
         const teacherRows = [
-            { name: 'John Smith', email: 'john@edusync.com', password: teacherPassword, role: 'teacher', subject: 'Mathematics' },
-            { name: 'Sarah Wilson', email: 'sarah@edusync.com', password: teacherPassword, role: 'teacher', subject: 'Science' },
-            { name: 'Michael Brown', email: 'michael@edusync.com', password: teacherPassword, role: 'teacher', subject: 'English' },
+            { name: 'John Smith', email: 'john@insyteai.com', password: teacherPassword, role: 'teacher', subject: 'Mathematics' },
+            { name: 'Sarah Wilson', email: 'sarah@insyteai.com', password: teacherPassword, role: 'teacher', subject: 'Science' },
+            { name: 'Michael Brown', email: 'michael@insyteai.com', password: teacherPassword, role: 'teacher', subject: 'English' },
         ];
         const { data: teachers, error: teachersErr } = await supabase
             .from('users')
@@ -28,9 +28,9 @@ async function seedUsers(supabase: ReturnType<typeof createServerSupabase>) {
         // Create students
         const studentPassword = await bcrypt.hash("student123", 10);
         const studentRows = [
-            { name: 'Alice Johnson', email: 'alice@edusync.com', password: studentPassword, role: 'student', grade: 'Grade 10' },
-            { name: 'Bob Williams', email: 'bob@edusync.com', password: studentPassword, role: 'student', grade: 'Grade 10' },
-            { name: 'Carol Davis', email: 'carol@edusync.com', password: studentPassword, role: 'student', grade: 'Grade 11' },
+            { name: 'Alice Johnson', email: 'alice@insyteai.com', password: studentPassword, role: 'student', grade: 'Grade 10' },
+            { name: 'Bob Williams', email: 'bob@insyteai.com', password: studentPassword, role: 'student', grade: 'Grade 10' },
+            { name: 'Carol Davis', email: 'carol@insyteai.com', password: studentPassword, role: 'student', grade: 'Grade 11' },
         ];
         const { data: students, error: studentsErr } = await supabase
             .from('users')

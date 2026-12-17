@@ -1,5 +1,5 @@
 {
-  "name": "edusync",
+  "name": "insyteai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -19,7 +19,7 @@
     "live-class-agent": "pnpm --filter live-class-agent dev"
   },
   "dependencies": {
-    "@edusync/shared": "workspace:*",
+    "@insyteai/shared": "workspace:*",
     "@google/genai": "^1.52.0",
     "@hookform/resolvers": "^5.2.2",
     "@livekit/agents": "^1.4.2",

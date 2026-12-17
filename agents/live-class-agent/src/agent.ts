@@ -10,7 +10,7 @@ import {
   formatVisualStatusMessage,
   type LiveClassRoomLessonMetadata as RoomMetaLesson,
   type VisualStatusReport,
-} from '@edusync/shared'
+} from '@insyteai/shared'
 
 const appBase = (process.env.LIVE_CLASS_APP_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || '').replace(/\/$/, '')
 const agentSecret = process.env.LIVE_CLASS_AGENT_SECRET || ''

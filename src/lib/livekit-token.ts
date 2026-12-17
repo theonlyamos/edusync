@@ -1,5 +1,5 @@
 import { AccessToken, AgentDispatchClient, RoomAgentDispatch, RoomServiceClient } from 'livekit-server-sdk'
-import type { LiveClassRoomLessonMetadata } from '@edusync/shared/live-class'
+import type { LiveClassRoomLessonMetadata } from '@insyteai/shared/live-class'
 import { env } from '@/lib/env'
 
 export async function mintLiveKitParticipantToken(params: {
